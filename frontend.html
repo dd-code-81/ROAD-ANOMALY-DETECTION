@@ -1,0 +1,295 @@
+from pathlib import Path
+import zipfile, textwrap
+
+base = Path("/mnt/data/CA360_Frontend")
+(base / "assets").mkdir(parents=True, exist_ok=True)
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CA360 AI | Chartered Accountant Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark">C</span>
+        <span><strong>CA360</strong><small>AI WORKSPACE</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-link active" data-page="overview"><span>▦</span> Overview</button>
+        <button class="nav-link" data-page="clients"><span>♙</span> Client Management</button>
+        <button class="nav-link" data-page="documents"><span>▤</span> Document Intelligence</button>
+        <button class="nav-link" data-page="financial"><span>⇄</span> Financial Intelligence</button>
+        <button class="nav-link" data-page="compliance"><span>◷</span> Compliance & Tasks</button>
+        <button class="nav-link" data-page="regulatory"><span>⌕</span> Regulatory Research</button>
+        <button class="nav-link" data-page="reports"><span>▥</span> Reports & Review</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">✦</div><b>CA360 Assistant</b><p>Connected intelligence for your CA workflow.</p><button id="askAssistant">Open assistant ↗</button></div>
+        <div class="profile"><div class="avatar">AK</div><div><b>Admin User</b><small>Administrator</small></div><span class="dots">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div>
+        <div class="top-actions">
+          <span class="status"><i></i> Demo environment</span>
+          <button class="icon-button" id="notifications" title="Notifications">♧<em></em></button>
+          <div class="top-avatar">AK</div>
+        </div>
+      </header>
+
+      <section class="page active-page" id="page-overview">
+        <div class="page-heading">
+          <div><div class="eyebrow">THURSDAY, 17 DECEMBER 2026</div><h1>Good afternoon, Admin <span>✦</span></h1><p>Here’s what’s happening across your CA practice today.</p></div>
+          <button class="primary-btn" id="addClientTop">＋ Add client</button>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total clients</span><span class="stat-icon blue">♙</span></div><strong id="statClients">50</strong><small><b class="positive">↑ 8.2%</b> vs. last month</small><div class="sparkline blue-line">▁▂▃▂▄▅▄▆▇</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Documents pending</span><span class="stat-icon orange">▤</span></div><strong>18</strong><small><b class="warning-text">Needs attention</b> across 9 clients</small><div class="sparkline orange-line">▆▅▄▆▃▄▂▃▁</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Reconciliation issues</span><span class="stat-icon purple">⇄</span></div><strong>07</strong><small>3 high-priority mismatches</small><div class="sparkline purple-line">▁▃▂▄▃▅▄▆▃</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Upcoming tasks</span><span class="stat-icon green">◷</span></div><strong>12</strong><small><b class="positive">4 due this week</b></small><div class="sparkline green-line">▃▂▄▃▅▄▆▅▇</div></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel activity-panel">
+            <div class="panel-heading"><div><h2>Client activity</h2><p>Recent updates across your workspace</p></div><button class="text-btn" data-go="clients">View all clients ↗</button></div>
+            <div class="activity-list">
+              <div class="activity-row"><div class="activity-symbol blue">▤</div><div><b>Documents uploaded</b><p>Aarav Textiles · Purchase register received</p></div><time>10 min ago</time></div>
+              <div class="activity-row"><div class="activity-symbol green">✓</div><div><b>Reconciliation completed</b><p>BluePeak Technologies · Bank statement matched</p></div><time>42 min ago</time></div>
+              <div class="activity-row"><div class="activity-symbol orange">!</div><div><b>Missing documents detected</b><p>GreenField Agro Foods · 2 documents pending</p></div><time>1 hr ago</time></div>
+              <div class="activity-row"><div class="activity-symbol purple">✦</div><div><b>Regulatory research updated</b><p>GST reference library · Review required</p></div><time>Yesterday</time></div>
+            </div>
+          </article>
+          <article class="panel tasks-panel">
+            <div class="panel-heading"><div><h2>Priority tasks</h2><p>Items that need your attention</p></div><span class="count-pill">4 open</span></div>
+            <div class="task-item"><span class="priority-dot red"></span><div><b>Review GST mismatch</b><small>Aarav Textiles · Purchase register</small></div><span class="task-date">Today</span></div>
+            <div class="task-item"><span class="priority-dot orange"></span><div><b>Collect bank statement</b><small>RiverStone Furniture</small></div><span class="task-date">Tomorrow</span></div>
+            <div class="task-item"><span class="priority-dot orange"></span><div><b>Verify invoice records</b><small>BluePeak Technologies</small></div><span class="task-date">19 Dec</span></div>
+            <div class="task-item"><span class="priority-dot green"></span><div><b>Complete client review</b><small>MeadowFresh Organics</small></div><span class="task-date">20 Dec</span></div>
+            <button class="outline-btn full-btn" data-go="compliance">View task manager</button>
+          </article>
+        </div>
+
+        <div class="panel quick-panel">
+          <div class="panel-heading"><div><h2>Intelligence modules</h2><p>Connected tools for everyday CA operations</p></div></div>
+          <div class="module-grid">
+            <button class="module-card" data-go="documents"><span class="module-icon blue">▤</span><b>Document Intelligence</b><small>Extract and validate client documents</small><span class="module-arrow">↗</span></button>
+            <button class="module-card" data-go="financial"><span class="module-icon purple">⇄</span><b>Financial Intelligence</b><small>Reconcile records and find mismatches</small><span class="module-arrow">↗</span></button>
+            <button class="module-card" data-go="compliance"><span class="module-icon orange">◷</span><b>Workflow Intelligence</b><small>Track tasks and pending documents</small><span class="module-arrow">↗</span></button>
+            <button class="module-card" data-go="regulatory"><span class="module-icon green">⌕</span><b>Regulatory Intelligence</b><small>Find source-backed tax information</small><span class="module-arrow">↗</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-clients">
+        <div class="page-heading"><div><div class="eyebrow">WORKSPACE / CLIENTS</div><h1>Client management</h1><p>Manage company profiles and client information in one place.</p></div><div class="heading-actions"><label class="upload-btn">⇧ Import CSV<input type="file" id="csvInput" accept=".csv" hidden></label><button class="primary-btn" id="addClient">＋ Add client</button></div></div>
+        <div class="stat-grid compact-stats">
+          <article class="stat-card"><div class="stat-top"><span>All clients</span><span class="stat-icon blue">♙</span></div><strong id="clientCount">50</strong><small>Registered client profiles</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Monthly filers</span><span class="stat-icon purple">▦</span></div><strong id="monthlyCount">0</strong><small>GST filing frequency</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Quarterly filers</span><span class="stat-icon green">◷</span></div><strong id="quarterlyCount">0</strong><small>GST filing frequency</small></article>
+        </div>
+        <div class="panel table-panel">
+          <div class="panel-heading table-heading"><div><h2>Company directory</h2><p>Search, filter and view your client records.</p></div><button class="outline-btn" id="downloadCsv">↓ Export CSV</button></div>
+          <div class="table-controls"><div class="search-box"><span>⌕</span><input id="clientSearch" placeholder="Search company, client ID or city..."></div><select id="filingFilter"><option value="">All filing frequencies</option><option>Monthly</option><option>Quarterly</option></select><select id="businessFilter"><option value="">All business types</option></select></div>
+          <div class="table-wrap"><table><thead><tr><th>CLIENT</th><th>BUSINESS TYPE</th><th>LOCATION</th><th>FINANCIAL YEAR</th><th>GST FILING</th><th></th></tr></thead><tbody id="clientRows"></tbody></table></div>
+          <div class="table-footer"><span id="resultCount">Showing 50 clients</span><span>Demo data · Synthetic records</span></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-documents">
+        <div class="page-heading"><div><div class="eyebrow">INTELLIGENCE / DOCUMENTS</div><h1>Document intelligence</h1><p>Upload client files and review document readiness.</p></div></div>
+        <div class="feature-grid"><div class="panel upload-zone"><div class="upload-graphic">⇧</div><h2>Upload client documents</h2><p>Choose a client and upload PDF, CSV, XLSX or image files for processing.</p><select id="documentClient" class="wide-select"></select><label class="primary-btn file-label">Choose files<input type="file" id="documentFiles" multiple accept=".pdf,.csv,.xlsx,.png,.jpg,.jpeg" hidden></label><div id="uploadFeedback" class="feedback">Files will be listed here after selection. AI extraction requires backend integration.</div></div><div class="panel"><div class="panel-heading"><div><h2>Document readiness</h2><p>Illustrative demo status</p></div><span class="count-pill">9 clients</span></div><div class="readiness-row"><span class="readiness-icon green">✓</span><div><b>Documents verified</b><small>32 client records</small></div><strong>64%</strong></div><div class="progress"><i style="width:64%"></i></div><div class="readiness-row"><span class="readiness-icon orange">!</span><div><b>Pending documents</b><small>18 items require collection</small></div><strong>36%</strong></div><div class="progress orange-progress"><i style="width:36%"></i></div><p class="note">Demo indicators only. Connect the document-processing API to extract and validate actual file contents.</p></div></div>
+      </section>
+
+      <section class="page" id="page-financial">
+        <div class="page-heading"><div><div class="eyebrow">INTELLIGENCE / FINANCIAL</div><h1>Financial intelligence</h1><p>Review reconciliation activity and identify record mismatches.</p></div></div>
+        <div class="feature-grid"><div class="panel"><h2>Reconciliation workspace</h2><p class="muted">Upload purchase register and GST export files to compare invoice records.</p><div class="recon-upload"><label>Purchase register<input type="file" id="purchaseFile" accept=".csv"></label><label>GST export<input type="file" id="gstFile" accept=".csv"></label></div><button class="primary-btn" id="runRecon">Run demo reconciliation</button><div id="reconResult" class="recon-result">Select both CSV files to prepare reconciliation. This frontend demo does not calculate tax liability.</div></div><div class="panel"><h2>Illustrative reconciliation summary</h2><div class="recon-stat"><span>Matched records</span><b class="positive">42</b></div><div class="recon-stat"><span>Amount mismatches</span><b class="warning-text">05</b></div><div class="recon-stat"><span>Missing invoices</span><b class="negative">03</b></div><div class="recon-stat"><span>Duplicate entries</span><b>02</b></div><p class="note">Sample figures are illustrative, not actual processed results.</p></div></div>
+      </section>
+
+      <section class="page" id="page-compliance">
+        <div class="page-heading"><div><div class="eyebrow">WORKFLOW / TASKS</div><h1>Compliance & tasks</h1><p>Track pending client activities and internal review work.</p></div><button class="primary-btn" id="newTask">＋ New task</button></div>
+        <div class="panel"><div class="panel-heading"><div><h2>Task tracker</h2><p>Sample tasks for demonstration</p></div><select id="taskFilter"><option value="">All statuses</option><option>Pending</option><option>In progress</option><option>Completed</option></select></div><div class="task-table" id="taskList"></div><p class="note">Dates shown are demo planning dates, not statutory filing deadlines.</p></div>
+      </section>
+
+      <section class="page" id="page-regulatory">
+        <div class="page-heading"><div><div class="eyebrow">INTELLIGENCE / RESEARCH</div><h1>Regulatory intelligence</h1><p>Keep tax research traceable to official sources.</p></div></div>
+        <div class="panel research-panel"><div class="research-search"><span>⌕</span><input id="researchQuery" placeholder="Search a tax topic, notification or compliance question..."><button class="primary-btn" id="researchBtn">Search</button></div><div id="researchResult" class="research-result"><div class="research-empty">✦<h3>Evidence-backed research</h3><p>Search the official portals below. This demo provides source links only; it does not generate verified legal advice.</p></div></div><div class="source-grid"><a href="https://www.gst.gov.in/" target="_blank" rel="noopener">GST Portal ↗</a><a href="https://taxinformation.cbic.gov.in/" target="_blank" rel="noopener">CBIC ↗</a><a href="https://www.incometax.gov.in/" target="_blank" rel="noopener">Income Tax Department ↗</a><a href="https://www.mca.gov.in/" target="_blank" rel="noopener">MCA ↗</a></div></div>
+      </section>
+
+      <section class="page" id="page-reports">
+        <div class="page-heading"><div><div class="eyebrow">WORKSPACE / REPORTS</div><h1>Reports & review</h1><p>Prepare client summaries and review evidence before approval.</p></div><button class="primary-btn" id="printReport">↧ Print summary</button></div>
+        <div class="panel report-panel"><div class="report-header"><div><span class="brand-mini">C</span><div><h2>CA360 AI · Practice overview</h2><p>Demonstration report · 17 December 2026</p></div></div><span class="count-pill">Draft · CA review required</span></div><div class="report-metrics"><div><small>Total clients</small><b id="reportClients">50</b></div><div><small>Pending documents</small><b>18</b></div><div><small>Reconciliation issues</small><b>07</b></div><div><small>Upcoming tasks</small><b>12</b></div></div><h3>Review notes</h3><p class="muted">This report uses synthetic client records and illustrative workflow indicators. Verify all source documents, calculations and applicable regulatory provisions before relying on any output.</p><div class="approval-line">Prepared for professional review <span>CA approval: Pending</span></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="clientModal">
+    <form class="modal" id="clientForm">
+      <div class="modal-head"><div><h2>Add client</h2><p>Create a new synthetic client profile.</p></div><button type="button" class="close-modal" id="closeModal">×</button></div>
+      <label>Company name<input name="company_name" required placeholder="e.g. Example Industries"></label>
+      <div class="form-row"><label>Business type<input name="business_type" required placeholder="e.g. Manufacturing"></label><label>City<input name="city" required placeholder="City"></label></div>
+      <div class="form-row"><label>State<input name="state" required placeholder="State"></label><label>GST filing<select name="gst_filing_frequency"><option>Monthly</option><option>Quarterly</option></select></label></div>
+      <label>Contact email<input name="email" type="email" required placeholder="contact@example.test"></label>
+      <div class="modal-actions"><button type="button" class="outline-btn" id="cancelModal">Cancel</button><button class="primary-btn" type="submit">Save client</button></div>
+    </form>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>'''
+
+css = r'''*{box-sizing:border-box} :root{--navy:#14233b;--navy2:#1d3150;--blue:#376fe5;--bg:#f4f6fa;--text:#202b3c;--muted:#7b8798;--line:#e8edf3;--green:#169b70;--orange:#df9132;--red:#dc5353;--purple:#8264d8}body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;font-size:14px}.app-shell{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:var(--navy);color:#fff;padding:25px 17px;display:flex;flex-direction:column;z-index:10}.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;padding:0 10px 35px}.brand-mark,.brand-mini{width:37px;height:37px;border-radius:11px;background:linear-gradient(135deg,#5c91ff,#3864d8);display:grid;place-items:center;color:white;font:800 22px Manrope}.brand strong{font:800 19px Manrope;letter-spacing:.5px;display:block}.brand small{font-size:9px;letter-spacing:2px;color:#aab8ce}.workspace-label,.eyebrow{font-size:10px;letter-spacing:1.7px;font-weight:700;color:#8b9ab0}.workspace-label{padding:0 12px 13px}.nav{display:grid;gap:6px}.nav-link{border:0;background:transparent;color:#aebbd0;text-align:left;padding:12px 13px;border-radius:9px;font:500 13px "DM Sans";cursor:pointer;display:flex;align-items:center;gap:13px;transition:.2s}.nav-link span{font-size:18px;width:19px;text-align:center}.nav-link:hover,.nav-link.active{background:#2b4162;color:#fff}.nav-link.active{box-shadow:inset 3px 0 #6d9aff}.sidebar-bottom{margin-top:auto}.help-card{background:#203755;border:1px solid #344b6a;border-radius:12px;padding:15px;margin:0 2px 18px}.help-icon{color:#8cb0ff;font-size:20px}.help-card b{display:block;margin:8px 0 4px}.help-card p{font-size:11px;color:#aab8ce;line-height:1.5;margin:0 0 10px}.help-card button{border:0;background:none;color:#91b2ff;padding:0;font:600 11px "DM Sans";cursor:pointer}.profile{border-top:1px solid #34445c;padding:17px 5px 0;display:flex;align-items:center;gap:10px}.avatar,.top-avatar{width:34px;height:34px;border-radius:50%;background:#d9e5ff;color:#3156a0;display:grid;place-items:center;font-weight:700;font-size:11px}.profile b,.profile small{display:block}.profile b{font-size:12px}.profile small{font-size:10px;color:#aab8ce;margin-top:3px}.dots{margin-left:auto;color:#aab8ce}.main{margin-left:252px;min-height:100vh}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 37px}.breadcrumb{color:#8792a3;font-size:12px}.breadcrumb span{padding:0 10px;color:#c3cad4}.breadcrumb b{color:#344156}.top-actions{display:flex;align-items:center;gap:22px}.status{font-size:11px;color:#667487;background:#f5f7fa;padding:8px 11px;border-radius:20px}.status i{display:inline-block;width:6px;height:6px;background:#22ad7c;border-radius:50%;margin-right:6px}.icon-button{position:relative;border:0;background:none;font-size:20px;color:#637188;cursor:pointer}.icon-button em{position:absolute;width:6px;height:6px;border-radius:50%;background:#e35e5e;right:2px;top:2px}.top-avatar{width:32px;height:32px}.page{display:none;padding:34px 38px 50px;max-width:1600px;margin:auto}.page.active-page{display:block}.page-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.eyebrow{color:#8794a8;margin-bottom:9px}.page-heading h1{font:800 27px Manrope;margin:0 0 7px;color:#1d2b40;letter-spacing:-.7px}.page-heading h1 span{color:#7b91d9;font-size:20px}.page-heading p{margin:0;color:#8290a2;font-size:13px}.primary-btn,.outline-btn,.upload-btn{border:0;border-radius:8px;padding:11px 16px;font:600 12px "DM Sans";cursor:pointer;transition:.2s}.primary-btn{background:var(--blue);color:#fff;box-shadow:0 4px 10px #376fe526}.primary-btn:hover{background:#285dcc;transform:translateY(-1px)}.outline-btn,.upload-btn{border:1px solid #dce3ed;background:#fff;color:#4a5b72}.upload-btn{display:inline-flex;align-items:center}.heading-actions{display:flex;gap:9px}.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:19px}.stat-card,.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 12px #20314d05}.stat-card{padding:17px 18px;position:relative;min-height:137px;overflow:hidden}.stat-top{display:flex;align-items:center;justify-content:space-between;color:#7d899a;font-size:11px}.stat-icon,.module-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:16px}.blue{background:#eaf1ff;color:#4474df}.orange{background:#fff3e4;color:#d88b2c}.purple{background:#f1edff;color:#8063d4}.green{background:#e7f7f0;color:#15976b}.stat-card>strong{font:800 27px Manrope;display:block;margin:8px 0 2px;color:#1f2d42}.stat-card>small{font-size:10px;color:#8b96a6}.positive{color:#15976b!important}.warning-text{color:#d78b2b!important}.negative{color:#d94e4e!important}.sparkline{position:absolute;right:16px;bottom:11px;font-size:18px;letter-spacing:1px;opacity:.7}.blue-line{color:#6b93ed}.orange-line{color:#e6ad61}.purple-line{color:#a08be8}.green-line{color:#69c5a1}.content-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:17px;margin-bottom:18px}.panel{padding:20px}.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.panel h2,.panel-heading h2{font:700 15px Manrope;color:#26354a;margin:0 0 5px}.panel-heading p{margin:0;color:#929cac;font-size:11px}.text-btn{border:0;background:none;color:#4775d9;font:600 11px "DM Sans";cursor:pointer}.activity-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #f0f2f6}.activity-row:last-child{border:0}.activity-symbol{width:31px;height:31px;border-radius:9px;display:grid;place-items:center}.activity-row b,.task-item b{font-size:11px;color:#354258}.activity-row p{margin:4px 0 0;color:#8b96a5;font-size:10px}.activity-row time{margin-left:auto;color:#9aa4b2;font-size:9px;white-space:nowrap}.count-pill{border-radius:20px;padding:6px 10px;background:#eff4ff;color:#5077d1;font-size:10px;font-weight:700}.task-item{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #f0f2f6}.priority-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}.priority-dot.red{background:#e65a5a}.priority-dot.orange{background:#e4a34c}.priority-dot.green{background:#27a77c}.task-item div{display:grid;gap:4px}.task-item small{font-size:10px;color:#929cac}.task-date{margin-left:auto;font-size:10px;color:#8793a4}.full-btn{width:100%;margin-top:14px}.quick-panel{padding-bottom:22px}.module-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.module-card{position:relative;text-align:left;background:#fff;border:1px solid #edf0f5;border-radius:10px;padding:14px;cursor:pointer;transition:.2s}.module-card:hover{border-color:#b9caf1;transform:translateY(-2px);box-shadow:0 7px 18px #263d6410}.module-card b,.module-card small{display:block}.module-card b{font-size:11px;margin:11px 0 5px;color:#334157}.module-card small{font-size:10px;color:#8b96a5;line-height:1.45}.module-arrow{position:absolute;right:13px;top:14px;color:#9aa6b6}.compact-stats{grid-template-columns:repeat(3,1fr)}.table-panel{padding:0;overflow:hidden}.table-heading{padding:19px 20px 0}.table-controls{display:flex;gap:10px;padding:0 20px 16px}.search-box{display:flex;align-items:center;gap:8px;border:1px solid #e4e9f0;border-radius:7px;padding:0 10px;flex:1;max-width:420px}.search-box span{font-size:18px;color:#8c99aa}.search-box input{border:0;outline:0;width:100%;height:36px;font:12px "DM Sans"}.table-controls select,.panel select{border:1px solid #e4e9f0;border-radius:7px;background:#fff;padding:0 10px;color:#5c6a7e;font:11px "DM Sans";min-width:150px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}thead{background:#f8f9fc}th{text-align:left;color:#8995a5;font-size:9px;letter-spacing:.7px;font-weight:700;padding:12px 17px}td{padding:13px 17px;border-top:1px solid #f0f2f6;font-size:11px;color:#59677a}td:first-child{min-width:210px}.client-cell{display:flex;align-items:center;gap:10px}.client-logo{width:30px;height:30px;border-radius:8px;background:#edf2ff;color:#4b70c5;display:grid;place-items:center;font-weight:700;font-size:10px}.client-cell b,.client-cell small{display:block}.client-cell b{color:#344157;font-size:11px}.client-cell small{font-size:9px;color:#9aa4b1;margin-top:3px}.tag{display:inline-block;padding:5px 8px;border-radius:20px;background:#eef7f3;color:#19845f;font-size:9px}.row-action{border:0;background:none;color:#71809a;cursor:pointer}.table-footer{display:flex;justify-content:space-between;padding:13px 20px;color:#9aa4b2;font-size:10px;border-top:1px solid #eff1f5}.feature-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:17px}.upload-zone{text-align:center;padding:36px}.upload-graphic{margin:0 auto 14px;width:55px;height:55px;border-radius:15px;background:#edf3ff;color:#4777e3;display:grid;place-items:center;font-size:27px}.upload-zone h2{font:700 17px Manrope}.upload-zone p,.muted{color:#8995a5;font-size:12px;line-height:1.6}.wide-select{display:block;width:100%;height:38px;margin:18px 0 12px}.file-label{display:inline-block}.feedback,.recon-result{margin-top:16px;padding:12px;border-radius:8px;background:#f6f8fb;color:#8390a2;font-size:11px;line-height:1.5}.readiness-row{display:flex;align-items:center;gap:11px;margin:22px 0 9px}.readiness-icon{width:27px;height:27px;border-radius:8px;display:grid;place-items:center}.readiness-row div{display:grid;gap:4px;flex:1}.readiness-row b{font-size:11px}.readiness-row small{font-size:10px;color:#929cac}.readiness-row strong{font-size:12px}.progress{height:6px;border-radius:8px;background:#edf1f5;margin-left:38px;overflow:hidden}.progress i{display:block;height:100%;background:#26a77c;border-radius:8px}.orange-progress i{background:#e3a04b}.note{font-size:10px;color:#9aa4b1;line-height:1.5;margin-top:18px}.recon-upload{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.recon-upload label{border:1px dashed #cbd5e3;border-radius:9px;padding:18px;text-align:center;color:#52647d;font-size:11px;cursor:pointer}.recon-upload input{display:block;width:100%;font-size:10px;margin-top:9px}.recon-stat{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px solid #eff1f5;font-size:12px;color:#68768a}.recon-stat b{font:700 17px Manrope}.task-table .task-item{padding:16px 5px}.research-panel{padding:24px}.research-search{display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:9px;padding:5px 6px 5px 13px}.research-search span{font-size:20px;color:#8795a8}.research-search input{border:0;outline:0;flex:1;height:36px;font:12px "DM Sans"}.research-result{min-height:150px;display:grid;place-items:center;text-align:center;color:#9aa4b2}.research-empty{padding:20px}.research-empty>span,.research-empty{font-size:12px}.research-empty h3{color:#3a4960;font:700 15px Manrope}.research-empty p{max-width:450px;line-height:1.6}.source-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.source-grid a{padding:13px;border:1px solid #e9edf3;border-radius:8px;text-decoration:none;color:#456fc8;font-size:11px;font-weight:600}.report-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #edf0f4}.report-header>div{display:flex;align-items:center;gap:12px}.report-header h2{margin:0 0 4px}.report-header p{margin:0;color:#929cac;font-size:10px}.report-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:25px 0}.report-metrics div{background:#f7f9fc;padding:15px;border-radius:8px}.report-metrics small,.report-metrics b{display:block}.report-metrics small{color:#8d99a8;font-size:10px}.report-metrics b{font:800 23px Manrope;margin-top:7px}.report-panel h3{font:700 13px Manrope}.approval-line{margin-top:30px;padding-top:15px;border-top:1px solid #edf0f4;color:#7c899a;font-size:11px}.approval-line span{float:right;color:#d18a32}.modal-backdrop{display:none;position:fixed;inset:0;background:#111d32a8;z-index:30;align-items:center;justify-content:center;padding:20px}.modal-backdrop.show{display:flex}.modal{background:#fff;width:min(500px,100%);border-radius:14px;padding:24px;box-shadow:0 20px 70px #10182844}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}.modal h2{font:800 20px Manrope;margin:0 0 5px}.modal p{color:#929cac;font-size:11px;margin:0}.close-modal{border:0;background:#f2f4f8;border-radius:7px;width:30px;height:30px;font-size:20px;color:#65748a;cursor:pointer}.modal label{display:block;font-size:11px;font-weight:600;color:#526177;margin:13px 0}.modal input,.modal select{display:block;width:100%;height:38px;border:1px solid #e1e7ef;border-radius:7px;padding:0 10px;margin-top:6px;font:12px "DM Sans";outline-color:#8eafff}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}.toast{position:fixed;bottom:24px;right:24px;background:#1e2e48;color:#fff;padding:13px 18px;border-radius:9px;box-shadow:0 8px 25px #16243a30;opacity:0;transform:translateY(12px);transition:.25s;z-index:50;font-size:12px;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}.mobile-menu{display:none;border:0;background:none;font-size:20px;color:#4c5e77}@media(max-width:1100px){.sidebar{width:220px}.main{margin-left:220px}.page{padding:28px 23px}.stat-grid{gap:10px}.module-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:800px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.topbar{padding:0 18px}.mobile-menu{display:block}.breadcrumb{margin-right:auto;margin-left:12px}.page{padding:25px 16px}.content-grid,.feature-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}.top-actions{gap:12px}.status{display:none}}@media(max-width:520px){.page-heading{align-items:flex-start;gap:15px;flex-direction:column}.heading-actions{width:100%}.stat-grid,.compact-stats{grid-template-columns:1fr 1fr}.module-grid,.source-grid{grid-template-columns:1fr 1fr}.table-controls{flex-wrap:wrap}.search-box{max-width:none;flex-basis:100%}.table-controls select{flex:1;height:36px}.report-metrics{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}.activity-row time{display:none}}@media print{.sidebar,.topbar,.primary-btn{display:none!important}.main{margin:0}.page{display:none!important}#page-reports{display:block!important;padding:0}.report-panel{box-shadow:none;border:0}.report-panel .note{display:block}}'''
+
+js = r'''const demoClients = [
+["CA360-CL-001","Aarav Textiles","Textile Manufacturing","Coimbatore","Tamil Nadu","Monthly"],
+["CA360-CL-002","BluePeak Technologies","IT Services","Chennai","Tamil Nadu","Monthly"],
+["CA360-CL-003","GreenField Agro Foods","Food Processing","Madurai","Tamil Nadu","Quarterly"],
+["CA360-CL-004","Sunrise Auto Components","Automotive Parts","Hosur","Tamil Nadu","Monthly"],
+["CA360-CL-005","CoralWave Exports","Export Trading","Tiruppur","Tamil Nadu","Monthly"],
+["CA360-CL-006","MetroBuild Constructions","Construction","Bengaluru","Karnataka","Quarterly"],
+["CA360-CL-007","SilverLine Pharmaceuticals","Pharmaceuticals","Hyderabad","Telangana","Monthly"],
+["CA360-CL-008","EverBright Electronics","Electronics Trading","Pune","Maharashtra","Monthly"],
+["CA360-CL-009","NorthStar Logistics","Logistics","Delhi","Delhi","Quarterly"],
+["CA360-CL-010","RiverStone Furniture","Furniture Manufacturing","Kochi","Kerala","Monthly"],
+["CA360-CL-011","MangoLeaf Retail","Retail","Puducherry","Puducherry","Monthly"],
+["CA360-CL-012","PrimeHarvest Traders","Wholesale Trading","Salem","Tamil Nadu","Quarterly"],
+["CA360-CL-013","CloudNine Software","Software Development","Noida","Uttar Pradesh","Monthly"],
+["CA360-CL-014","UrbanNest Interiors","Interior Design","Mumbai","Maharashtra","Monthly"],
+["CA360-CL-015","GoldenGrain Mills","Food Manufacturing","Erode","Tamil Nadu","Quarterly"],
+["CA360-CL-016","AquaPure Systems","Water Treatment","Visakhapatnam","Andhra Pradesh","Monthly"],
+["CA360-CL-017","Vertex Engineering Works","Engineering Services","Rajkot","Gujarat","Monthly"],
+["CA360-CL-018","Crescent Fashion House","Garment Retail","Jaipur","Rajasthan","Quarterly"],
+["CA360-CL-019","OakBridge Consultants","Business Consulting","Gurugram","Haryana","Monthly"],
+["CA360-CL-020","FreshCart Distributors","FMCG Distribution","Tiruchirappalli","Tamil Nadu","Monthly"],
+["CA360-CL-021","NovaMed Supplies","Medical Equipment Trading","Lucknow","Uttar Pradesh","Quarterly"],
+["CA360-CL-022","SkyRoute Travels","Travel Services","Kochi","Kerala","Monthly"],
+["CA360-CL-023","BrightPath Learning","Education Services","Chennai","Tamil Nadu","Monthly"],
+["CA360-CL-024","TerraStone Ceramics","Ceramic Manufacturing","Morbi","Gujarat","Quarterly"],
+["CA360-CL-025","RapidLink Networks","Telecommunications","Bhopal","Madhya Pradesh","Monthly"],
+["CA360-CL-026","MapleWorks Packaging","Packaging Manufacturing","Vapi","Gujarat","Monthly"],
+["CA360-CL-027","LotusPetal Cosmetics","Cosmetics Trading","Kolkata","West Bengal","Quarterly"],
+["CA360-CL-028","IronGate Fabricators","Metal Fabrication","Faridabad","Haryana","Monthly"],
+["CA360-CL-029","BlueOrbit Media","Digital Marketing","Bengaluru","Karnataka","Monthly"],
+["CA360-CL-030","HarvestMoon Dairy","Dairy Products","Anand","Gujarat","Quarterly"],
+["CA360-CL-031","Pioneer Pumps India","Industrial Machinery","Coimbatore","Tamil Nadu","Monthly"],
+["CA360-CL-032","Sapphire Gems Trading","Gems and Jewellery","Surat","Gujarat","Monthly"],
+["CA360-CL-033","CedarCraft Paper","Paper Products","Chandigarh","Chandigarh","Quarterly"],
+["CA360-CL-034","SwiftMove Transport","Transport Services","Nashik","Maharashtra","Monthly"],
+["CA360-CL-035","MeadowFresh Organics","Organic Foods","Thanjavur","Tamil Nadu","Monthly"],
+["CA360-CL-036","PixelForge Studios","Animation and Design","Hyderabad","Telangana","Quarterly"],
+["CA360-CL-037","HelioPower Solutions","Renewable Energy","Ahmedabad","Gujarat","Monthly"],
+["CA360-CL-038","Summit Safety Products","Safety Equipment","Indore","Madhya Pradesh","Monthly"],
+["CA360-CL-039","Coastal Marine Supplies","Marine Equipment","Mangaluru","Karnataka","Quarterly"],
+["CA360-CL-040","RedBrick Developers","Real Estate Development","Puducherry","Puducherry","Monthly"],
+["CA360-CL-041","WellSpring Wellness","Wellness Products","Mumbai","Maharashtra","Monthly"],
+["CA360-CL-042","Orchid Office Systems","Office Supplies","Delhi","Delhi","Quarterly"],
+["CA360-CL-043","Zenith Plastics","Plastic Manufacturing","Chennai","Tamil Nadu","Monthly"],
+["CA360-CL-044","PathFinder HR Services","HR Consultancy","Pune","Maharashtra","Monthly"],
+["CA360-CL-045","CrownCity Hotels","Hospitality","Jaipur","Rajasthan","Quarterly"],
+["CA360-CL-046","TrueTaste Restaurants","Food Services","Madurai","Tamil Nadu","Monthly"],
+["CA360-CL-047","AeroEdge Components","Aerospace Components","Bengaluru","Karnataka","Monthly"],
+["CA360-CL-048","SunVale Packaging","Packaging Trading","Tiruppur","Tamil Nadu","Quarterly"],
+["CA360-CL-049","ClearView Opticals","Optical Retail","Kochi","Kerala","Monthly"],
+["CA360-CL-050","BridgePoint Imports","Import Trading","Mumbai","Maharashtra","Quarterly"]
+].map(([client_id,company_name,business_type,city,state,gst_filing_frequency],i)=>({
+ client_id,company_name,business_type,city,state,gst_filing_frequency,
+ financial_year:"2026-27",gstin:`SYNTH-GST-${String(i+1).padStart(4,"0")}`,
+ pan:`SYNTH-PAN-${String(i+1).padStart(4,"0")}`,
+ address:`Demo Industrial Estate, ${city}, ${state}, India`,
+ email:`contact${String(i+1).padStart(2,"0")}@demo-company.example`
+}));
+let clients = [...demoClients];
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const safe = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+function showPage(name){$$(".page").forEach(p=>p.classList.toggle("active-page",p.id===`page-${name}`));$$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("#crumb").textContent=({overview:"Overview",clients:"Client Management",documents:"Document Intelligence",financial:"Financial Intelligence",compliance:"Compliance & Tasks",regulatory:"Regulatory Research",reports:"Reports & Review"})[name]||name;$("#sidebar").classList.remove("open");if(name==="clients")renderClients()}
+$$(".nav-link").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+$$(".text-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+$("#mobileMenu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+function initials(name){return name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()}
+function updateCounts(){const monthly=clients.filter(c=>c.gst_filing_frequency==="Monthly").length;$("#statClients").textContent=clients.length;$("#clientCount").textContent=clients.length;$("#monthlyCount").textContent=monthly;$("#quarterlyCount").textContent=clients.length-monthly;$("#reportClients").textContent=clients.length}
+function renderBusinessFilter(){const sel=$("#businessFilter"),old=sel.value;const types=[...new Set(clients.map(c=>c.business_type))].sort();sel.innerHTML='<option value="">All business types</option>'+types.map(t=>`<option>${safe(t)}</option>`).join("");sel.value=old}
+function renderClients(){const q=$("#clientSearch").value.toLowerCase(),freq=$("#filingFilter").value,biz=$("#businessFilter").value;const rows=clients.filter(c=>(!freq||c.gst_filing_frequency===freq)&&(!biz||c.business_type===biz)&&[c.company_name,c.client_id,c.city,c.state].join(" ").toLowerCase().includes(q));$("#clientRows").innerHTML=rows.map(c=>`<tr><td><div class="client-cell"><span class="client-logo">${safe(initials(c.company_name))}</span><div><b>${safe(c.company_name)}</b><small>${safe(c.client_id)}</small></div></div></td><td>${safe(c.business_type)}</td><td>${safe(c.city)}, ${safe(c.state)}</td><td>${safe(c.financial_year||"2026-27")}</td><td><span class="tag">${safe(c.gst_filing_frequency)}</span></td><td><button class="row-action" data-client="${safe(c.client_id)}" title="View client">•••</button></td></tr>`).join("")||'<tr><td colspan="6" style="text-align:center;padding:30px;color:#98a2b1">No matching clients found.</td></tr>';$("#resultCount").textContent=`Showing ${rows.length} of ${clients.length} clients`;$("#documentClient").innerHTML=clients.map(c=>`<option value="${safe(c.client_id)}">${safe(c.company_name)}</option>`).join("");updateCounts()}
+["#clientSearch","#filingFilter","#businessFilter"].forEach(s=>$(s).addEventListener(s==="#clientSearch"?"input":"change",renderClients));
+function openModal(){$("#clientModal").classList.add("show")}
+function closeModal(){$("#clientModal").classList.remove("show")}
+$("#addClient").addEventListener("click",openModal);$("#addClientTop").addEventListener("click",openModal);$("#closeModal").addEventListener("click",closeModal);$("#cancelModal").addEventListener("click",closeModal);
+$("#clientForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget),n=clients.length+1;const name=f.get("company_name");clients.unshift({client_id:`CA360-CL-${String(n).padStart(3,"0")}`,company_name:name,business_type:f.get("business_type"),city:f.get("city"),state:f.get("state"),gst_filing_frequency:f.get("gst_filing_frequency"),financial_year:"2026-27",email:f.get("email"),gstin:`SYNTH-GST-NEW-${n}`,pan:`SYNTH-PAN-NEW-${n}`});renderBusinessFilter();renderClients();e.currentTarget.reset();closeModal();toast("Client profile added to this demo session.")});
+function parseCSV(text){const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/).filter(Boolean);if(!lines.length)return[];const parseLine=line=>{let out=[],v="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'&&q){v+='"';i++}else if(ch==='"')q=!q;else if(ch===","&&!q){out.push(v.trim());v=""}else v+=ch}out.push(v.trim());return out};const headers=parseLine(lines[0]).map(h=>h.toLowerCase().trim().replace(/\s+/g,"_"));return lines.slice(1).map(line=>{const vals=parseLine(line),obj={};headers.forEach((h,i)=>obj[h]=vals[i]||"");return obj})}
+$("#csvInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const imported=parseCSV(await file.text());const mapped=imported.map((r,i)=>({client_id:r.client_id||`IMPORTED-${i+1}`,company_name:r.company_name||r.company||"Unnamed company",business_type:r.business_type||"Not specified",city:(r.address||"").split(",").slice(-3,-2)[0]?.trim()||r.city||"—",state:r.state||"",financial_year:r.financial_year||"2026-27",gst_filing_frequency:r.gst_filing_frequency||"Not specified",gstin:r.gstin||"",pan:r.pan||"",email:r.email||""}));if(!mapped.length)throw Error("No data rows found");clients=mapped;renderBusinessFilter();renderClients();toast(`${mapped.length} client records imported.`)}catch(err){toast("CSV import failed: "+err.message)}e.target.value=""});
+function csvEscape(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
+$("#downloadCsv").addEventListener("click",()=>{const cols=["client_id","company_name","business_type","gstin","pan","address","email","financial_year","gst_filing_frequency"];const csv=[cols.join(","),...clients.map(c=>cols.map(k=>csvEscape(c[k])).join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="ca360_clients_export.csv";a.click();URL.revokeObjectURL(a.href);toast("Client CSV exported.")});
+$("#documentFiles").addEventListener("change",e=>{const files=[...e.target.files];$("#uploadFeedback").textContent=files.length?`${files.length} file(s) selected: ${files.map(f=>f.name).join(", ")}. Connect a backend OCR/extraction service to analyze contents.`:"No files selected.";});
+$("#runRecon").addEventListener("click",()=>{const p=$("#purchaseFile").files[0],g=$("#gstFile").files[0];if(!p||!g){toast("Choose both CSV files first.");return}$("#reconResult").textContent=`Files selected: ${p.name} and ${g.name}. This static frontend has not performed invoice matching. Connect the reconciliation API to calculate matched, missing, duplicate and mismatched records.`});
+const tasks=[["Review GST mismatch","Aarav Textiles","Today","Pending","High"],["Collect bank statement","RiverStone Furniture","Tomorrow","In progress","Medium"],["Verify invoice records","BluePeak Technologies","19 Dec","Pending","Medium"],["Complete client review","MeadowFresh Organics","20 Dec","Completed","Low"]];
+function renderTasks(){const filter=$("#taskFilter").value;$("#taskList").innerHTML=tasks.filter(t=>!filter||t[3]===filter).map(t=>`<div class="task-item"><span class="priority-dot ${t[4]==="High"?"red":t[4]==="Medium"?"orange":"green"}"></span><div><b>${safe(t[0])}</b><small>${safe(t[1])} · ${safe(t[4])} priority</small></div><span class="task-date">${safe(t[2])}</span><span class="tag">${safe(t[3])}</span></div>`).join("")||'<p class="muted">No tasks in this status.</p>'}
+$("#taskFilter").addEventListener("change",renderTasks);$("#newTask").addEventListener("click",()=>toast("Task creation form can be connected to the workflow API."));
+$("#researchBtn").addEventListener("click",()=>{const q=$("#researchQuery").value.trim();if(!q){toast("Enter a topic to search.");return}$("#researchResult").innerHTML=`<div class="research-empty"><h3>Research requires source verification</h3><p>Your query: “${safe(q)}”. Open an official source below and verify the applicable notification, tax period and effective date. This demo does not fabricate legal answers.</p></div>`});
+$("#askAssistant").addEventListener("click",()=>toast("Connect your CA360 agent API to enable the assistant."));
+$("#notifications").addEventListener("click",()=>toast("You have 4 illustrative priority tasks."));
+$("#printReport").addEventListener("click",()=>window.print());
+renderBusinessFilter();renderClients();renderTasks();updateCounts();
+'''
+
+readme = """# CA360 AI Frontend (HTML, CSS, JavaScript)
+
+## Run locally
+1. Extract the ZIP file.
+2. Open `index.html` in Chrome/Edge, or use VS Code Live Server.
+3. The app loads with 50 built-in fictional client records.
+
+## Files
+- `index.html` — page structure and screens
+- `style.css` — responsive UI styles
+- `script.js` — navigation, client table, CSV import/export, modal, demo workflows
+
+## Included working frontend interactions
+- Sidebar navigation between CA360 modules
+- Client search and filters
+- Add client modal (browser-session only)
+- Import client CSV and export current client list
+- Document file selection preview
+- Reconciliation file selection and backend-integration placeholder
+- Task filtering
+- Regulatory query safety placeholder and official portal links
+- Printable report
+
+## Important
+This is a frontend-only demonstration. It does not provide real authentication, OCR, AI document extraction, GST reconciliation, tax calculations, legal advice, persistent database storage, or actual regulatory search. Those require backend APIs and verified source integrations. All built-in client records and metrics are synthetic/demo data. GSTIN/PAN values are placeholders and are not valid identifiers.
+
+## Connect backend later
+Add your API base URL in `script.js` and replace the demo handlers with `fetch()` calls to your backend. Suggested integrations:
+- `POST /api/clients` and `GET /api/clients`
+- `POST /api/documents/upload`
+- `POST /api/reconciliation/run`
+- `GET /api/tasks`
+- `POST /api/regulatory/search`
+- `GET /api/reports/overview`
+"""
+
+(base / "index.html").write_text(html, encoding="utf-8")
+(base / "style.css").write_text(css, encoding="utf-8")
+(base / "script.js").write_text(js, encoding="utf-8")
+(base / "README.md").write_text(readme, encoding="utf-8")
+
+zip_path = "/mnt/data/CA360_AI_HTML_CSS_JS_Frontend.zip"
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+    for p in base.rglob("*"):
+        if p.is_file():
+            z.write(p, p.relative_to(base.parent))
+print(f"Created {zip_path}")
+print("Files:", ", ".join(p.name for p in base.iterdir() if p.is_file()))
