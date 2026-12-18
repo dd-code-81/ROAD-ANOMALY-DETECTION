@@ -1,0 +1,46 @@
+# Git & OS
+.git/
+.gitignore
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Python virtual environments & caches (never copy Windows venvs or CUDA packages into Linux image)
+backend/.venv/
+backend/.venv-gpu/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+htmlcov/
+
+# Frontend & Node (deployed separately on Vercel)
+frontend/
+node_modules/
+
+# Secrets, local DBs, private uploads, datasets, and temporary evaluation outputs
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.bak
+*.phase4_bak
+*.phase5_bak
+storage/*
+!storage/.gitkeep
+datasets/*
+!datasets/.gitkeep
+models/*
+!models/.gitkeep
+tests/
+logs/
+*.log
+tmp/
+temp/
