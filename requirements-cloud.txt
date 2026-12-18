@@ -1,0 +1,16 @@
+﻿# CPU-only cloud production dependencies for RoadSense AI (no CUDA packages)
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.5.1+cpu
+torchvision==0.20.1+cpu
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+python-multipart>=0.0.12
+pydantic>=2.9.0,<3.0.0
+ultralytics>=8.3.0
+opencv-python-headless>=4.10.0
+numpy>=1.26.0,<3.0.0
+pillow>=10.4.0
+huggingface-hub>=0.26.0
+
+
